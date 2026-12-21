@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from sigtools.synth import DRW, sin_wave, white_noise, random_walk
+from sigtools.synth import DRW, sin_wave, random, random_walk
 
 
 def test_drw_stationary_moments():
@@ -68,11 +68,11 @@ def test_drw_reproducibility_and_input_validation():
     with pytest.raises((AssertionError, ValueError)):
         DRW(t_bad, tau=5.0, sigma=1.0, rng=np.random.default_rng(99))
         
-def test_white_noise_moments_and_uncorrelated():
+def test_random_moments_and_uncorrelated():
     """Verify white noise matches target mean/std and has near-zero autocorrelation."""
     rng = np.random.default_rng(10)
     t = np.linspace(0, 1000, 100_000)
-    y = white_noise(t, sigma=2.5, mean=-1.0, rng=rng)
+    y = random(t, sigma=2.5, mean=-1.0, rng=rng)
 
     assert y.shape == t.shape
     assert np.isclose(np.mean(y), -1.0, atol=0.05)

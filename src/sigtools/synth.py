@@ -33,7 +33,7 @@ def DRW(t: np.ndarray, tau: float, sigma: float, rng: np.random.Generator | None
 
     return y
 
-def white_noise(t: np.ndarray, sigma: float = 1.0, mean: float = 0.0, rng: np.random.Generator | None = None) -> np.ndarray:
+def random(t: np.ndarray, sigma: float = 1.0, mean: float = 0.0, rng: np.random.Generator | None = None) -> np.ndarray:
     """ Generates a continuos-time RandoGenerates uncorrelated Gaussian white noise. """
     if sigma < 0:
         raise ValueError("sigma must be non-negative")
@@ -64,5 +64,3 @@ def random_walk(t: np.ndarray, sigma: float = 1.0, y0: float = 0.0, rng: np.rand
     y[0] = y0
     y[1:] = y0 + np.cumsum(steps)
     return y
-    
-        
