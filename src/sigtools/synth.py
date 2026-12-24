@@ -2,13 +2,48 @@ import numpy as np
 
 
 def sin_wave(t:np.ndarray, amp: float = 2.0, periodo:float = 10.0 , fase:float = 0.0) -> np.ndarray:
-    """generates a pure sin wave"""
+    """Generate a pure sinusoidal wave.
+
+    Parameters
+    ----------
+    t : np.ndarray
+        Array of time stamps.
+    amp : float
+        Wave amplitude.
+    periodo : float
+        Wave period in the same time units as ``t``.
+    fase : float
+        Initial phase offset in radians.
+
+    Returns
+    -------
+    np.ndarray
+        Array with the sinusoidal signal evaluated at ``t``.
+    """
     omega = 2 * np.pi/periodo
     return amp * np.sin(omega * t + fase)
 
 def DRW(t: np.ndarray, tau: float, sigma: float, rng: np.random.Generator | None = None) -> np.ndarray:
-    """Generates a Damped Random Walk (Ornstein-Uhlenbeck process).
-    Stationary standard deviation is sigma (variance = sigma**2).
+    """Generate a Damped Random Walk (Ornstein-Uhlenbeck process).
+
+    The stationary distribution has zero mean and standard deviation
+    ``sigma`` (variance ``sigma**2``).
+
+    Parameters
+    ----------
+    t : np.ndarray
+        Strictly increasing array of time stamps. Must not be empty.
+    tau : float
+        Damping (characteristic correlation) timescale. Must be positive.
+    sigma : float
+        Stationary standard deviation of the process. Must be non-negative.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+
+    Returns
+    -------
+    np.ndarray
+        Simulated DRW time series evaluated at ``t``.
     """
     if len(t) == 0:
         raise ValueError("t must not be empty")
@@ -34,7 +69,24 @@ def DRW(t: np.ndarray, tau: float, sigma: float, rng: np.random.Generator | None
     return y
 
 def random(t: np.ndarray, sigma: float = 1.0, mean: float = 0.0, rng: np.random.Generator | None = None) -> np.ndarray:
-    """ Generates a continuos-time RandoGenerates uncorrelated Gaussian white noise. """
+    """Generate uncorrelated Gaussian white noise.
+
+    Parameters
+    ----------
+    t : np.ndarray
+        Array of time stamps (only its length is used).
+    sigma : float
+        Standard deviation of the Gaussian noise. Must be non-negative.
+    mean : float
+        Mean value of the Gaussian noise.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+
+    Returns
+    -------
+    np.ndarray
+        Array of independent Gaussian samples with the same length as ``t``.
+    """
     if sigma < 0:
         raise ValueError("sigma must be non-negative")
     if rng is None:
@@ -43,10 +95,27 @@ def random(t: np.ndarray, sigma: float = 1.0, mean: float = 0.0, rng: np.random.
     return rng.normal(loc=mean, scale=sigma, size=len(t))
 
 def random_walk(t: np.ndarray, sigma: float = 1.0, y0: float = 0.0, rng: np.random.Generator | None = None) -> np.ndarray:
-    """Generates a continuous-time Random Walk (Wiener process).
+    """Generate a continuous-time Random Walk (Wiener process).
 
-    Increments scale as sigma * sqrt(dt) so variance grows linearly with time:
-    Var[y(t + dt) - y(t)] = sigma**2 * dt.
+    Increments scale as ``sigma * sqrt(dt)`` so that variance grows
+    linearly with time: ``Var[y(t + dt) - y(t)] = sigma**2 * dt``.
+
+    Parameters
+    ----------
+    t : np.ndarray
+        Strictly increasing array of time stamps. Must not be empty.
+    sigma : float
+        Diffusion scale parameter per square root of unit time. Must be
+        non-negative.
+    y0 : float
+        Initial value at ``t[0]``.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+
+    Returns
+    -------
+    np.ndarray
+        Simulated random walk time series evaluated at ``t``.
     """
     if len(t) == 0:
         raise ValueError("t must not be empty")

@@ -1,7 +1,23 @@
 import numpy as np
 
 def add_white_noise(y: np.ndarray, sigma: float = 0.05,    rng: np.random.Generator | None = None) -> np.ndarray:
-    """add white noise to the signal as a fraction of standard deviation"""
+    """Add white Gaussian noise to a signal as a fraction of its std.
+
+    Parameters
+    ----------
+    y : np.ndarray
+        Input signal array.
+    sigma : float
+        Noise standard deviation expressed as a fraction of ``np.std(y)``.
+        Must be non-negative.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+
+    Returns
+    -------
+    np.ndarray
+        New array containing ``y`` plus additive white Gaussian noise.
+    """
     if sigma < 0:
         raise ValueError("sigma must be non-negative")
     if rng is None:
@@ -10,14 +26,35 @@ def add_white_noise(y: np.ndarray, sigma: float = 0.05,    rng: np.random.Genera
 
 
 def _colored_unit_noise( n: int, beta: float = 2.0, dt: float = 1.0, rng: np.random.Generator | None = None, oversample: int = 10) -> np.ndarray:
-    """Raw Timmer & Koenig (1995) noise with E[|rfft(x)|^2] = f^(-beta) for f > 0.
+    """Generate raw Timmer & Koenig (1995) power-law noise.
 
-    Requires regular sampling with step dt. The underlying `irfft` produces a
-    periodic series of length `n * oversample` (so `x[-1]` wraps around to `x[0]`
-    at lag `dt`). With `oversample == 1`, the returned array is itself periodic
-    with period `n * dt`; with `oversample > 1`, a random non-periodic segment
-    of length `n` is cut out so that power from frequencies below `1 / (n * dt)`
-    is present.
+    Produces a sequence with ``E[|rfft(x)|^2] = f^(-beta)`` for ``f > 0``.
+    Requires regular sampling with step ``dt``. The underlying ``irfft``
+    produces a periodic series of length ``n * oversample`` (so ``x[-1]``
+    wraps around to ``x[0]`` at lag ``dt``). With ``oversample == 1``, the
+    returned array is itself periodic with period ``n * dt``; with
+    ``oversample > 1``, a random non-periodic segment of length ``n`` is
+    cut out so that power from frequencies below ``1 / (n * dt)`` is
+    present.
+
+    Parameters
+    ----------
+    n : int
+        Number of samples to return. Must be at least 3.
+    beta : float
+        Power-law spectral index in ``P(f) ~ f^(-beta)``.
+    dt : float
+        Sampling interval between consecutive points. Must be positive.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+    oversample : int
+        Oversampling factor for the FFT grid to reduce periodicity and
+        include low-frequency power. Must be at least 1.
+
+    Returns
+    -------
+    np.ndarray
+        Array of length ``n`` with unnormalized colored noise.
     """
     if n < 3:
         raise ValueError("n must be at least 3")
@@ -53,7 +90,32 @@ def _colored_unit_noise( n: int, beta: float = 2.0, dt: float = 1.0, rng: np.ran
 def add_color_noise( y: np.ndarray, sigma: float = 0.05, beta: float = 2.0, dt: float = 1.0, rng: np.random.Generator | None = None, oversample: int = 10) -> np.ndarray:
     """Add colored noise with PSD P(f) ~ f^(-beta) (Timmer & Koenig 1995).
 
-    Requires regular sampling with step dt. Noise amplitude is scaled as sigma * std(y).
+    Requires regular sampling with step ``dt``. The generated noise is
+    standardized to zero mean and unit variance before being scaled by
+    ``sigma * np.std(y)``.
+
+    Parameters
+    ----------
+    y : np.ndarray
+        Input signal array. Must have length at least 3, and must not be
+        constant when ``sigma > 0``.
+    sigma : float
+        Noise standard deviation expressed as a fraction of ``np.std(y)``.
+        Must be non-negative.
+    beta : float
+        Power-law spectral index in ``P(f) ~ f^(-beta)``.
+    dt : float
+        Sampling interval between consecutive points. Must be positive.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+    oversample : int
+        Oversampling factor for the underlying FFT grid. Must be at least 1.
+
+    Returns
+    -------
+    np.ndarray
+        New array containing ``y`` plus additive colored noise. If
+        ``sigma == 0``, a copy of ``y`` is returned.
     """
     if sigma < 0:
         raise ValueError("sigma must be non-negative")
