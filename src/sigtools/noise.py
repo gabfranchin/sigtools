@@ -136,3 +136,34 @@ def add_color_noise( y: np.ndarray, sigma: float = 0.05, beta: float = 2.0, dt: 
     noise = _colored_unit_noise(len(y), beta=beta, dt=dt, rng=rng, oversample=oversample)
     noise = (noise - noise.mean()) / noise.std()
     return y + sigma * np.std(y) * noise
+
+
+def add_heteroscedastic_noise( y: np.ndarray, errors: np.ndarray, rng: np.random.Generator | None = None) -> np.ndarray:
+    """Add independent Gaussian noise with per-point standard deviations.
+
+    Parameters
+    ----------
+    y : np.ndarray
+        Input signal array.
+    errors : np.ndarray
+        Per-point noise standard deviations. Must have the same length as
+        ``y`` and contain only non-negative values.
+    rng : np.random.Generator | None
+        Optional random number generator for reproducibility.
+
+    Returns
+    -------
+    np.ndarray
+        New array containing ``y`` plus additive heteroscedastic Gaussian noise.
+    """
+    y = np.asarray(y, dtype=float)
+    errors = np.asarray(errors, dtype=float)
+
+    if y.shape != errors.shape:
+        raise ValueError("y and errors must have the same shape")
+    if np.any(errors < 0):
+        raise ValueError("errors must be non-negative")
+    if rng is None:
+        rng = np.random.default_rng()
+
+    return y + rng.normal(loc=0.0, scale=errors)

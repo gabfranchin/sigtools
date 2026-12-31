@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from sigtools.synth import sin_wave
-from sigtools.noise import _colored_unit_noise, add_white_noise, add_color_noise
+from sigtools.noise import _colored_unit_noise, add_white_noise, add_color_noise, add_heteroscedastic_noise
 
 
 def _log_bin(freqs: np.ndarray, psd: np.ndarray, n_bins: int = 20):
@@ -306,3 +306,25 @@ def test_colored_unit_noise_circular_r1_ratio_of_means(beta):
     sem = np.std(residuals, ddof=1) / (np.sqrt(m) * den_mean)
 
     assert abs(r1_est - r1_exact) < 4 * sem
+    
+def test_add_heteroscedastic_noise_stats():
+    m = 5000
+    rng = np.random.default_rng(42)
+    y = np.array([1.0, 2.0, -3.0, 0.5])
+    errors = np.array([0.0, 0.5, 2.0, 1.0])
+    y_orig = y.copy()
+
+    residuals = np.array([
+        add_heteroscedastic_noise(y, errors, rng=rng) - y
+        for _ in range(m)
+    ])
+
+    np.testing.assert_array_equal(y, y_orig)
+    assert np.all(residuals[:, 0] == 0.0)
+
+    pos = errors > 0
+    se_mean = errors[pos] / np.sqrt(m)
+    se_var = (errors[pos] ** 2) * np.sqrt(2.0 / m)
+
+    assert np.all(np.abs(np.mean(residuals[:, pos], axis=0)) < 4 * se_mean)
+    assert np.all(np.abs(np.var(residuals[:, pos], axis=0, ddof=1) - errors[pos] ** 2) < 4 * se_var)

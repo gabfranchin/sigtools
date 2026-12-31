@@ -84,4 +84,6 @@ def test_irregular_cadence_jitter_stats():
     se_mean = np.sqrt(expected_var / offsets.size)
 
     assert abs(np.mean(offsets) - expected_mean) < 4 * se_mean
-    assert np.isclose(np.var(offsets, ddof=1), expected_var, rtol=0.05)
+    se_var = expected_var * np.sqrt(0.8 / offsets.size)
+
+    assert abs(np.var(offsets, ddof=1) - expected_var) < 4 * se_var
